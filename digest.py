@@ -10,7 +10,7 @@ NTFY_TOPIC = os.environ["NTFY_TOPIC"]
 
 # Max posts to fetch per run (keeps X API cost low: 40 posts ≈ $0.20/run)
 MAX_RESULTS = 40
-LOOKBACK_HOURS = 13
+LOOKBACK_HOURS = 15
 
 
 def fetch_list_posts() -> list[dict]:
