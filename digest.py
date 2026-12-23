@@ -2,6 +2,7 @@ import os
 from datetime import datetime, timedelta, timezone
 import requests
 from google import genai
+from google.genai import errors
 
 X_LIST_ID = "2135621377998913916"
 X_BEARER_TOKEN = os.environ["X_BEARER_TOKEN"]
@@ -60,17 +61,22 @@ def fetch_list_posts() -> list[dict]:
     recent_posts.sort(key=lambda x: x["engagement"], reverse=True)
     return recent_posts
 
+MODELS = [
+    "gemini-4-hydrogen",
+    "gemini-3.8-flash",
+    "gemini-3.5-flash-lite",
+]
 
 def summarize_posts(posts: list[dict]) -> str:
     if not posts:
-        return "No new posts in your X list over the last 13 hours."
+        return "No new posts in your X list over the last 15 hours."
 
     formatted_feed = "\n".join(
         f"- {p['author']} (score: {p['engagement']}): {p['text']} [Link]({p['url']})"
         for p in posts
     )
 
-    prompt = f"""You are a sharp, no-fluff news editor summarizing my curated X feed from the last 12 hours.
+    prompt = f"""You are a sharp, no-fluff news editor summarizing my curated X feed from the last 15 hours.
 
 Instructions:
 1. Group related posts into 3–5 key themes or takeaways, ordered from most important to least important.
@@ -83,11 +89,24 @@ Posts:
 """
 
     client = genai.Client(api_key=GEMINI_API_KEY)
-    response = client.models.generate_content(
-        model="gemini-4-hydrogen",
-        contents=prompt,
-    )
-    return response.text.strip()
+    last_error = None
+
+    for model_name in MODELS:
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+            )
+            print(f"Summarized using {model_name}.")
+            return response.text.strip()
+        except errors.APIError as e:
+            if e.code in (429, 500, 503, 504):
+                print(f"{model_name} unavailable ({e.code}), trying next model...")
+                last_error = e
+                continue
+            raise
+
+    raise last_error
 
 
 def send_ntfy(summary: str) -> None:
