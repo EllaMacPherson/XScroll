@@ -1,2 +1,2 @@
 # XScroll
-A program that sends two summarys a day to me on from the list on x XScroll
+A program that sends two summaries a day of the current news on the platform X.
