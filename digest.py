@@ -80,10 +80,10 @@ def summarize_posts(posts: list[dict]) -> str:
 
 Instructions:
 1. Group related posts into 3–5 key themes or takeaways, ordered from most important to least important.
-2. Make sure one theme is always AI or AI adjacent. Boost Sam altman posts, anthropic, and all recent news regarding to AI, RSI, or AGI as top priority.
+2. Make sure one theme is always AI or AI adjacent. Boost Sam altman posts, anthropic, and all recent news regarding to AI, RSI, or AGI as top priority. Go into the most detail on this section.
 2. Ignore low-signal banter, promos, or one-word replies.
 3. For each takeaway, write 1–2 concise sentences and include the clickable Markdown link(s) to the best source post(s).
-4. Keep the entire response under 3,000 characters so it reads cleanly as a mobile notification.
+4. Keep the entire response under 7,000 characters so it reads concisely but detailed.
 
 Posts:
 {formatted_feed}
